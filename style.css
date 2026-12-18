@@ -1,0 +1,73 @@
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#043361;color:white;font: bold min(2.1vw,3.5vh) "Trebuchet MS",sans-serif;text-align:center;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
+main{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(#0cbacf,#00558b);overflow:hidden;container-type:size}
+img,i,.crew,.flare,.count,.clock,.message,.notice{pointer-events:none}
+img{object-fit:contain;-webkit-user-drag:none}
+button{font:inherit;cursor:pointer;border:none;color:inherit}
+nav,dialog{background:linear-gradient(#104e79,#042953);color:white;border:0}
+nav{display:flex;align-items:center;justify-content:center;gap:1.3vw;height:8.5vh;border-top:2px solid #64ecff}
+[hidden]{display:none!important}
+nav button,dialog button,.results button{font-size:min(1.55vw,2.65vh);border-radius:5em;background:linear-gradient(#138bb4,#056296);box-shadow:inset 0 0 0 2px #68dbf4,0 .35vh #021e42;padding:.55em 1.35em;text-shadow:0 2px #00365e;display:inline-flex;align-items:center;gap:.55em}
+button:hover{filter:brightness(1.15)}
+button:active{transform:translateY(2px)}
+svg{width:1.25em;height:1.25em}
+dialog{border-radius:2em;padding:1em 2em 1.6em}
+dialog::backdrop{background:#001831aa}
+.poster{position:relative;width:min(100cqw,177.68cqh);aspect-ratio:1672/941;background-size:100% 100%;box-shadow:0 0 7vw #022654}
+#start{position:absolute;left:34.6%;top:55%;width:34.5%;height:18%;border-radius:10em;background:transparent;animation:pulse 1.6s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 2vw #fcff58,inset 0 0 1vw #ffff94}}
+.red{--team:#d62c39;--light:#ff8062}
+.blue{--team:#095acb;--light:#40caff}
+section{width:50%;height:100%;position:relative;overflow:hidden;background:var(--sea) center/cover}
+section+section{border-left:.32vw solid #dbfbff}
+header{height:10%;background:linear-gradient(var(--light),var(--team) 65%);display:flex;align-items:center;justify-content:center;gap:1.8vw;box-shadow:0 .4vh #fff9,0 1vh 2vh #00365e66;text-shadow:0 .25vh .3vh #001e49}
+header span{display:flex;gap:.35vw}
+header img{width:2.8vw;height:6vh;filter:grayscale(1) brightness(.6);opacity:.65}
+header .saved{filter:drop-shadow(0 0 .3vw gold);opacity:1}
+.clock,.message,.notice,.results article{background:#032e59e8;box-shadow:0 .35vh .65vh #03325d66;border:2px solid #a6f6ff;border-radius:2em}
+.clock{position:absolute;top:1%;padding:.3em .72em;font-variant-numeric:tabular-nums;z-index:6}
+.message,.notice{position:absolute;top:12%;left:50%;transform:translateX(-50%);padding:.25em 1em;white-space:nowrap;font-size:min(1.8vw,3vh);z-index:4}
+.notice{top:65%;color:#ffef74}
+.notice:empty{display:none}
+section button,.crew,.animal,.cargo,.flare{position:absolute;background:transparent;padding:0;translate:-50% -50%}
+section button img,.cargo img{width:100%;height:100%;display:block}
+.trash{width:20%;height:18%;padding:1vh 1vw;filter:drop-shadow(0 .4vh .35vh #03395d99)}
+.trash img{animation:bob 3s ease-in-out infinite alternate}
+.bin{width:24%;height:22%;top:88%;padding:.6vh 0;filter:drop-shadow(0 .4vh .3vh #02234f88)}
+.good,.selected,.cargo{filter:drop-shadow(0 0 .5vh white) drop-shadow(0 0 1vh #eeff00)}
+.bad{filter:drop-shadow(0 0 .8vh red) drop-shadow(0 0 1vh red)}
+.crew{width:24%;height:12%;z-index:2}
+.crew img{position:absolute;width:38%;height:96%;left:31%;animation:bob 1s ease-in-out infinite alternate;transform:scaleX(var(--face,1)) rotate(var(--tilt,0deg))}
+.crew img:first-child{left:0;top:-14%;animation-delay:-.65s}
+.crew img:last-child{left:62%;top:-14%;animation-delay:-.35s}
+.crew.won img{animation-duration:.3s}
+.cargo{width:14%;height:13%;z-index:3}
+.animal{width:11%;height:10%;animation:bob 2s infinite alternate ease-in-out}
+.animal.saved{filter:brightness(1.15) drop-shadow(0 0 .6vh gold)}
+.animal:last-of-type{animation-name:fish}
+@keyframes fish{to{transform:translate(50%,-20%)}}
+@keyframes bob{from{translate:0 -4%}to{translate:0 6%}}
+section:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#fff2 34%,transparent 40%,#fff1 48%,transparent 51%);animation:light 5s infinite alternate;pointer-events:none}
+@keyframes light{to{transform:translateX(15%)}}
+i{position:absolute;bottom:-4vh;border-radius:50%;border:1px solid #fffc;box-shadow:inset .2vw .2vw .3vw #fff9;aspect-ratio:1;animation:rise 6s linear infinite}
+@keyframes rise{to{transform:translate(2vw,-100vh);opacity:.1}}
+.flare{color:#ffed48;text-shadow:0 0 1vh white;font-size:4vw;z-index:5;white-space:nowrap}
+.count{position:absolute;font-size:19vh;color:#fff45a;text-shadow:0 .6vh #bb4a00,0 1vh 2vh #003a76;z-index:7}
+.pad{background:linear-gradient(var(--light),var(--team));display:grid;align-content:center;line-height:1.8}
+.pad.active{box-shadow:inset 0 0 0 1vw #ffef66}
+.info{position:absolute;top:5%;pointer-events:none}
+.info small{display:block;font-size:65%;margin-top:1em}
+.results{background:var(--victory) center/contain no-repeat,#00659a;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.results h1{margin:0;color:#ffff77;font-size:5.4vh;text-shadow:0 3px #01275c;background:#003668ec;padding:.1em .7em;border-radius:2em}
+.results div{display:flex;gap:1vw;margin:1.5vh}
+.results article{font-size:min(1.65vw,3vh);line-height:1.4;padding:.6em 1.5em;border-radius:1em;border-color:var(--light)}
+.results strong{display:block;background:var(--team);border-radius:2em}
+.results button{font-size:3vh;background:#148747}
+.results img{position:absolute;width:8vw;height:13vh;animation:bob .6s infinite alternate}
+.results i:nth-of-type(even){border-radius:0;background:gold;animation:fall 3s linear infinite}
+@keyframes fall{from{transform:translateY(-110vh) rotate(720deg)}}
+.results h1{position:absolute;top:40%}
+.results div:first-of-type{position:absolute;bottom:10%;width:98%;justify-content:space-between}
+.results article{padding:.55em .9em;background:#032e59f5}
+.results i{z-index:0}
+.results div,.results h1{z-index:1}
