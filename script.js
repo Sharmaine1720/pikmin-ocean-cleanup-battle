@@ -8,75 +8,41 @@ const trash = ["plastic_water_bottle","shampoo_bottle","newspaper","cardboard_bo
 const creatures = ["starfish","jellyfish","clownfish"];
 const milestones = [2,5,8];
 const assets = {};
-const paths = {
-  backgrounds:["homepage","underwater_background","victory_background"],
-  pikmin:teams.map(t=>t+"_pikmin"), sea_creatures:creatures,
-  "assets/bins":bins.map(b=>b+"_bin"), "assets/trash":trash
-};
+const sprites = [...teams.map(t=>t+"_pikmin"), ...creatures, ...bins.map(b=>b+"_bin"), ...trash];
+const total = sprites.length + 3;
+let loaded = 0;
 
-// Flood from the perimeter only. Interior whites and dark features stay opaque.
-function cutout(image, dark) {
-  const canvas = document.createElement("canvas");
-  const w = canvas.width = 960, h = canvas.height = Math.round(w*image.height/image.width);
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(image,0,0,w,h);
-  const pixels = ctx.getImageData(0,0,w,h), d = pixels.data;
-  const queue = new Int32Array(w*h);
-  let tail = 0;
-  function visit(p) {
-    const i = p*4;
-    if (!d[i+3]) return;
-    const diff = dark ? Math.max(d[i],d[i+1],d[i+2]) : 255-Math.min(d[i],d[i+1],d[i+2]);
-    if (diff < (dark ? 45 : 30)) {
-      d[i+3] = 0;
-      queue[tail++] = p;
-    }
+async function loadImage(name, background=false){
+  const path = background ? "assets/backgrounds/"+name+".jpg" : "assets/sprites/"+name+".webp";
+  const image = new Image();
+  image.src = path;
+  try {
+    await image.decode();
+  } catch {
+    throw new Error("Could not load: "+path);
   }
-  for(let x=0;x<w;x++){visit(x);visit(w*(h-1)+x)}
-  for(let y=0;y<h;y++){visit(y*w);visit(y*w+w-1)}
-  for(let j=0;j<tail;j++){
-    const p=queue[j];
-    if(p%w) visit(p-1);
-    if(p%w<w-1) visit(p+1);
-    if(p>=w) visit(p-w);
-    if(p<w*(h-1)) visit(p+w);
-  }
-  // Exclude isolated JPEG specks from the crop.
-  const rows=new Uint16Array(h), cols=new Uint16Array(w);
-  for(let p=0;p<w*h;p++) if(d[p*4+3]){rows[Math.floor(p/w)]++;cols[p%w]++}
-  const solid=n=>n>4;
-  const x=cols.findIndex(solid), y=rows.findIndex(solid);
-  const crop=document.createElement("canvas");
-  crop.width=cols.findLastIndex(solid)-x+1;
-  crop.height=rows.findLastIndex(solid)-y+1;
-  ctx.putImageData(pixels,0,0);
-  crop.getContext("2d").drawImage(canvas,-x,-y);
-  return crop.toDataURL("image/webp",.95);
+  assets[name] = image;
+  loaded++;
+  if(screenMode==="loading") stage.textContent="Loading ocean… "+loaded+"/"+total;
 }
 
 async function preload(){
-  let loaded=0;
-  const failures=[];
-  for(const [folder,names] of Object.entries(paths)){
-    for(const name of names){
-      const path="assets/"+folder+"/"+name+".jpg";
-      try{
-        const image=new Image();
-        image.src=path;
-        await image.decode();
-        if(folder!=="backgrounds"){
-          image.src=cutout(image,folder==="pikmin");
-          await image.decode();
-        }
-        assets[name]=image;
-        stage.textContent="Loading ocean… "+(++loaded)+"/20";
-      }catch{failures.push(path)}
-    }
+  try {
+    await loadImage("homepage",true);
+    home();
+    await Promise.all([
+      loadImage("underwater_background",true),
+      loadImage("victory_background",true),
+      ...sprites.map(name=>loadImage(name))
+    ]);
+    stage.style.setProperty("--sea","url("+assets.underwater_background.src+")");
+    stage.style.setProperty("--victory","url("+assets.victory_background.src+")");
+    if(screenMode==="loading") startRound();
+  } catch(error) {
+    reset("error");
+    nav.hidden=true;
+    stage.textContent=error.message+" — Refresh to retry.";
   }
-  if(failures.length){stage.textContent="Could not load: "+failures.join(", ");return}
-  stage.style.setProperty("--sea","url("+assets.underwater_background.src+")");
-  stage.style.setProperty("--victory","url("+assets.victory_background.src+")");
-  home();
 }
 
 let audio, enabled=true;
@@ -158,7 +124,12 @@ function home(){
   poster.style.backgroundImage="url("+assets.homepage.src+")";
   const start=element(poster,"","button");
   start.id="start";start.setAttribute("aria-label","Start");
-  start.onclick=startRound;
+  start.onclick=()=>{
+    if(loaded===total) return startRound();
+    play(440);
+    reset("loading");
+    stage.textContent="Loading ocean… "+loaded+"/"+total;
+  };
 }
 function confirmAction(action,text){
   if(screenMode!=="game") return action();

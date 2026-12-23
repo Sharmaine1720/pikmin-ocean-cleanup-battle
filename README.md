@@ -27,9 +27,9 @@ Rescue the starfish at 2, jellyfish at 5 and clownfish at 8. The first team to f
 
 ## Run and publish
 
-For local testing, run `python3 -m http.server 3000` in the repository root and open the local server on port 3000. Serve over HTTP or HTTPS so Canvas can read the JPG pixels.
+For local testing, run `python3 -m http.server 3000` in the repository root and open the local server on port 3000. Serve over HTTP or HTTPS to match GitHub Pages.
 
-1. Commit the four root files and keep the existing assets tree. Push or merge the game into `main` on GitHub.
+1. Commit the root files and the assets tree including sprites. Push or merge the game into `main` on GitHub.
 2. In **Settings → Pages**, under **Build and deployment**, select **Deploy from a branch**.
 3. Select **main** and **/ (root)**, then **Save**.
 4. Wait for the Pages deployment to succeed and open **Visit site**. The default address is `https://sharmaine1720.github.io/pikmin-ocean-cleanup-battle/`.
@@ -39,12 +39,16 @@ For local testing, run `python3 -m http.server 3000` in the repository root and 
 
 - `index.html` contains the stage, controls and confirmation dialog.
 - `style.css` handles the responsive layout and effects.
-- `script.js` preloads images, processes sprites, tracks input, animates each team and generates Web Audio tones.
+- `script.js` prioritizes the homepage, preloads sprites, tracks input, animates each team and generates Web Audio tones.
 - `assets/backgrounds/` contains three unmodified scenes.
 - `assets/pikmin/` and `assets/sea_creatures/` contain two divers and three animals.
 - `assets/assets/trash/` and `assets/assets/bins/` contain eight items and four bins. The repeated assets directory is intentional.
 
-Keep all 20 original JPGs with their current filenames. Before START, Canvas flood-fills edge-connected near-black pixels for the divers and near-white pixels for the other objects. It crops margins and caches transparent sprites for both teams. Enclosed details remain intact. Replacement images need a similar plain background and a clear outline.
+- `assets/sprites/` contains 17 transparent WebP files generated from the original objects.
+
+Keep the original 20 JPGs and the generated sprites in the repository. The homepage loads first. The game then downloads the other two backgrounds and all sprites in parallel. Pressing START early queues the round until all images are decoded.
+
+Only when changing object artwork, run `python tools/sprites.py` with Python Playwright and Chromium installed, then commit the regenerated sprites. The offline Canvas helper removes edge-connected near-black or near-white pixels, crops margins and scales to at most 320 pixels. No build step is needed for GitHub Pages.
 
 Pointer down assigns each pointer ID to its original panel. Pointer up, cancellation and window blur clear tracking. Each side has its own action state, movement, cargo, feedback, score and completion time. Both use the same animation frame clock. Extra taps during pickup or deposit cannot double-score.
 
